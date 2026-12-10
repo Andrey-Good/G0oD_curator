@@ -1,0 +1,18 @@
+# === Private User Adaptation Layer (NEVER commit personal data!) ===
+memory/state.json
+memory/sources.md
+memory/user_profile.md
+memory/calendar_sync_map.json
+memory/changelog.md
+
+# Generated runtime dashboard & private drafts/secrets
+dashboard/index.html
+secrets/
+drafts/
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

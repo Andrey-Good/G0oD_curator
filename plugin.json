@@ -1,0 +1,17 @@
+{
+  "name": "good-study-curator",
+  "displayName": "Good Study Curator",
+  "version": "1.0.0",
+  "description": "Personal AI study & life curator: filters chat/email/LMS noise, maintains a calm minimalist local HTML dashboard synced 1-to-1 with Google Calendar, adapts to each user's private profile, and optionally coordinates a Good Auto Meets lecture-recording vassal.",
+  "author": {
+    "name": "Andrey-Good",
+    "url": "https://github.com/Andrey-Good"
+  },
+  "homepage": "https://github.com/Andrey-Good/G0oD_study_curator",
+  "repository": "https://github.com/Andrey-Good/G0oD_study_curator",
+  "suggestedPrompts": [
+    "Привет! Помоги с нуля настроить личного куратора учёбы под мои источники и ритм",
+    "Проведи аудит моих чатов, почты и расписания — обнови дашборд и Google Календарь",
+    "Подключи автоматическую запись и разбор онлайн-лекций через Good Auto Meets"
+  ]
+}

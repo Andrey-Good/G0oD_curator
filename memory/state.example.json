@@ -1,0 +1,518 @@
+{
+  "meta": {
+    "app_title": "Куратор учёбы — Демо",
+    "student": "Алексей Смирнов (демо)",
+    "group": "CS-301",
+    "program": "Прикладной ИИ и анализ данных",
+    "semester": "Осень 2026",
+    "timezone": "Europe/Moscow",
+    "calendar_id": "",
+    "curator_conversation_id": "",
+    "vassal_conversation_id": "",
+    "updated_at": "2026-12-10T11:00:00+03:00",
+    "last_telegram_sync": "2026-12-10T11:00:00+03:00",
+    "last_gmail_sync": "2026-12-10T11:00:00+03:00",
+    "last_portal_sync": "2026-12-10T09:30:00+03:00",
+    "lecture_watchlist_subjects": ["ml"],
+    "lunch_window": "14:00-15:00",
+    "portals": [
+      {"label": "Расписание (LMS)", "url": "https://example.edu/schedule"},
+      {"label": "Курсы и задания", "url": "https://example.edu/courses"},
+      {"label": "Google Календарь", "url": "https://calendar.google.com"},
+      {"label": "Gmail", "url": "https://mail.google.com"}
+    ]
+  },
+  "watermarks": {
+    "telegram": {}
+  },
+  "audits": [
+    {
+      "id": "audit-demo-1100",
+      "date": "2026-12-10",
+      "slot": "Утренний аудит · 11:00",
+      "severity": "warning",
+      "title": "Утренний аудит: подтверждён дедлайн ДЗ 2 по ML и открыта запись на защиту статистики",
+      "items": [
+        {
+          "text": "ML (чат преподавателя, 09:40): защита ДЗ 2 «Градиентный бустинг и калибровка» начинается 16.12, сдать ноутбук нужно до 20.12 23:59.",
+          "links": [
+            {"label": "Форма сдачи ML", "url": "https://example.edu/ml-hw2"}
+          ]
+        },
+        {
+          "text": "Статистика (почта, 08:30): открылась таблица выбора 10-минутных слотов на защиту проекта 17–18.12 — добавил лёгкий 5-минутный шаг на сегодня после обеда.",
+          "links": [
+            {"label": "Таблица записи", "url": "https://example.edu/stat-slots"},
+            {"label": "Письмо в Gmail", "url": "https://mail.google.com"}
+          ]
+        },
+        {
+          "text": "Английский и остальные 12 чатов: тихо, новых заданий и переносов нет.",
+          "links": []
+        }
+      ],
+      "action_url": "",
+      "created_at": "2026-12-10T11:00:00+03:00",
+      "read": false
+    },
+    {
+      "id": "audit-demo-prev-2100",
+      "date": "2026-12-09",
+      "slot": "Вечерний аудит · 21:00",
+      "severity": "info",
+      "title": "Вечерний аудит: курс «Инженерная графика» зачтён (94/100)",
+      "items": [
+        {
+          "text": "Инженерная графика: преподаватель выставил итоговый балл 94/100 в ведомость, отдельного экзамена не будет.",
+          "links": [
+            {"label": "Ведомость оценок", "url": "https://example.edu/grades"}
+          ]
+        },
+        {
+          "text": "В остальных каналах без срочных обновлений.",
+          "links": []
+        }
+      ],
+      "action_url": "",
+      "created_at": "2026-12-09T21:00:00+03:00",
+      "read": true
+    }
+  ],
+  "subjects": [
+    {
+      "id": "ml",
+      "title": "Машинное обучение (профильный курс)",
+      "short_title": "ML",
+      "priority": "core",
+      "teacher": "Иванов И.И.",
+      "contacts": "ml-course@example.edu",
+      "format": "Онлайн (Вт 12:00) + Colab-практикумы",
+      "room_or_link": "https://example.edu/ml-room",
+      "status_badge": "ДЗ 1: 100/100 · ДЗ 2 до 20.12",
+      "status_tone": "warn",
+      "grading_rules": [
+        "ДЗ 1 + ДЗ 2 = 60% итоговой оценки; устная защита кода обязательна.",
+        "Автомат при сумме >= 85 баллов."
+      ],
+      "now": [
+        "Пройти Colab-ноутбук Лаб. 10 (честная OOF-валидация) и начать шаг 1/3 ДЗ 2."
+      ],
+      "upcoming": ["16.12 — старт устных защит ДЗ 2."],
+      "done": ["ДЗ 1 «Линейные модели и регуляризация» оценено на 100/100."],
+      "unknowns": [],
+      "links": [
+        {"label": "Форма сдачи ДЗ 2", "url": "https://example.edu/ml-hw2"},
+        {"label": "Colab-практикум Лаб. 10", "url": "https://colab.research.google.com/"}
+      ],
+      "assignments": [
+        {"id": "ml-hw1", "title": "ДЗ 1: Линейные модели", "status": "graded", "grade": "100/100", "deadline": "2026-11-25", "notes": "Защищено без замечаний."},
+        {"id": "ml-hw2", "title": "ДЗ 2: Градиентный бустинг и калибровка", "status": "in_progress", "grade": "", "deadline": "2026-12-20", "notes": "Разбито на 3 шага в плане дня."}
+      ]
+    },
+    {
+      "id": "stats",
+      "title": "Прикладная статистика и эконометрика",
+      "short_title": "Статистика",
+      "priority": "core",
+      "teacher": "Петрова Е.А.",
+      "contacts": "stats@example.edu",
+      "format": "Очно · Пт 16:00, ауд. 304",
+      "room_or_link": "https://example.edu/stat-slots",
+      "status_badge": "Записаться на слот защиты 17–18.12",
+      "status_tone": "critical",
+      "grading_rules": ["2 лабораторные + защита итогового анализа данных (10 мин слот)."],
+      "now": ["Выбрать слот защиты проекта на 17–18.12 в таблице и доделать ЛР 2 к пятнице."],
+      "upcoming": ["11.12 16:00 — очная практика (взять ноутбук)."],
+      "done": ["ЛР 1 сдана вовремя."],
+      "unknowns": [],
+      "links": [
+        {"label": "Таблица записи на защиту", "url": "https://example.edu/stat-slots"}
+      ],
+      "assignments": [
+        {"id": "stat-lab2", "title": "ЛР 2: Проверка гипотез и регрессия", "status": "in_progress", "grade": "", "deadline": "2026-12-11", "notes": "Показать на очной паре 11.12."},
+        {"id": "stat-proj", "title": "Итоговый аналитический проект", "status": "todo", "grade": "", "deadline": "2026-12-18", "notes": "Защита 10 мин."}
+      ]
+    },
+    {
+      "id": "self_study",
+      "title": "Самообучение: Neural Networks from Scratch",
+      "short_title": "Deep Learning (сам.)",
+      "priority": "personal",
+      "teacher": "Самостоятельный трек",
+      "contacts": "",
+      "format": "Ролик + практика руками на каждый выпуск",
+      "room_or_link": "https://www.youtube.com/",
+      "status_badge": "Урок 3: досмотр + практика руками",
+      "status_tone": "info",
+      "grading_rules": ["На каждый урок обязательно: просмотр + самостоятельная реализация упражнений."],
+      "now": ["Досмотреть оставшиеся 20 мин урока 3 и руками реализовать BatchNorm."],
+      "upcoming": [],
+      "done": ["Уроки 1–2 и autograd-движок реализованы с нуля."],
+      "unknowns": [],
+      "links": [
+        {"label": "Плейлист курса", "url": "https://www.youtube.com/"}
+      ],
+      "assignments": []
+    },
+    {
+      "id": "english",
+      "title": "Английский язык (репетитор)",
+      "short_title": "Английский",
+      "priority": "personal",
+      "teacher": "Репетитор",
+      "contacts": "",
+      "format": "Вт 19:00 · Сб 17:00",
+      "room_or_link": "",
+      "status_badge": "След. занятие сб 12.12 17:00",
+      "status_tone": "ok",
+      "grading_rules": ["Цель: уверенный академический C1 и свободное восприятие лекций на слух."],
+      "now": ["Доделать упражнения 11–20 к субботнему занятию."],
+      "upcoming": ["12.12 17:00 — занятие с репетитором."],
+      "done": ["Первая половина ДЗ отправлена."],
+      "unknowns": [],
+      "links": [],
+      "assignments": []
+    },
+    {
+      "id": "music",
+      "title": "Музыкальная практика (2 × 30 мин/день)",
+      "short_title": "Практика (2×30м)",
+      "priority": "personal",
+      "teacher": "Личная дисциплина",
+      "contacts": "",
+      "format": "Ежедневно 2 сессии по 30 мин (зазор ≥ 2 ч)",
+      "room_or_link": "",
+      "status_badge": "2 × 30 мин ежедневно",
+      "status_tone": "ok",
+      "grading_rules": ["Считать полноценной моторно-когнитивной нагрузкой и разносить сессии минимум на 2 часа."],
+      "now": [],
+      "upcoming": [],
+      "done": [],
+      "unknowns": [],
+      "links": [],
+      "assignments": []
+    },
+    {
+      "id": "graphics",
+      "title": "Инженерная графика",
+      "short_title": "Инж. графика",
+      "priority": "burnable",
+      "teacher": "Сидоров В.К.",
+      "contacts": "",
+      "format": "Закрыто",
+      "room_or_link": "",
+      "status_badge": "Зачтено: 94 / 100",
+      "status_tone": "ok",
+      "grading_rules": ["Предмет полностью закрыт, экзамена нет."],
+      "now": [],
+      "upcoming": [],
+      "done": ["Итоговая оценка 94/100 подтверждена в ведомости."],
+      "unknowns": [],
+      "links": [{"label": "Ведомость оценок", "url": "https://example.edu/grades"}],
+      "assignments": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-demo-stat-slot",
+      "subject_id": "stats",
+      "title": "Статистика: записаться на слот защиты проекта (17–18.12)",
+      "deadline": "2026-12-11T20:00:00+03:00",
+      "priority": "critical",
+      "can_curator_draft": false,
+      "done": false,
+      "notes": "Открылась таблица записи, слот 10 мин.",
+      "url": "https://example.edu/stat-slots"
+    },
+    {
+      "id": "t-demo-stat-lab2",
+      "subject_id": "stats",
+      "title": "Статистика: доделать и сдать ЛР 2 на очной паре",
+      "deadline": "2026-12-11T16:00:00+03:00",
+      "priority": "high",
+      "can_curator_draft": false,
+      "done": false,
+      "notes": "Взять ноутбук на пару в ауд. 304.",
+      "url": ""
+    },
+    {
+      "id": "t-demo-ml-hw2",
+      "subject_id": "ml",
+      "title": "ML: выполнить и сдать ДЗ 2 «Градиентный бустинг и калибровка»",
+      "deadline": "2026-12-20T23:59:00+03:00",
+      "priority": "high",
+      "can_curator_draft": false,
+      "done": false,
+      "notes": "Разбито на 3 спокойных утренних шага.",
+      "url": "https://example.edu/ml-hw2"
+    },
+    {
+      "id": "t-demo-graphics",
+      "subject_id": "graphics",
+      "title": "Инж. графика: проверить итоговый балл в ведомости",
+      "deadline": "2026-12-09T18:00:00+03:00",
+      "priority": "low",
+      "can_curator_draft": false,
+      "done": true,
+      "notes": "Выставлено 94/100.",
+      "url": "https://example.edu/grades"
+    }
+  ],
+  "lectures": [
+    {
+      "id": "lec-demo-ml-10",
+      "subject_id": "ml",
+      "date": "2026-12-08",
+      "title": "Лаб. 10: Градиентный бустинг, честная OOF-валидация и калибровка",
+      "source": "local_recording",
+      "quality": "good",
+      "duration_min": 88,
+      "summary": "Разбор пайплайна без утечек, шаг Ньютона в GBDT, сравнение Platt scaling и isotonic regression. Подготовлен Colab-практикум.",
+      "links": [
+        {"label": "Colab-практикум (без спойлеров)", "url": "https://colab.research.google.com/", "kind": "external"}
+      ],
+      "watched": false,
+      "watch_relevant": true
+    },
+    {
+      "id": "lec-demo-ml-09",
+      "subject_id": "ml",
+      "date": "2026-12-01",
+      "title": "Лекция 9: Решающие деревья и ансамбли",
+      "source": "local_recording",
+      "quality": "good",
+      "duration_min": 92,
+      "summary": "Бэггинг, случайный лес, разложение ошибки на bias и variance.",
+      "links": [],
+      "watched": true,
+      "watch_relevant": true
+    },
+    {
+      "id": "lec-demo-graphics-07",
+      "subject_id": "graphics",
+      "date": "2026-12-04",
+      "title": "Семинар 7: Консультация по оформлению чертежей",
+      "source": "local_recording",
+      "quality": "good",
+      "duration_min": 45,
+      "summary": "Записано вассалом для архива — предмет вне белого списка просмотра.",
+      "links": [],
+      "watched": false,
+      "watch_relevant": false
+    }
+  ],
+  "schedule": [
+    {
+      "sync_key": "demo:class:2026-12-11:1600:stats",
+      "subject_id": "stats",
+      "date": "2026-12-11",
+      "start": "2026-12-11T16:00:00+03:00",
+      "end": "2026-12-11T17:30:00+03:00",
+      "title": "Статистика — очная практика (сдача ЛР 2)",
+      "kind": "in_person",
+      "location": "Главный корпус, ауд. 304",
+      "notes": "Взять ноутбук.",
+      "auto_record": false
+    },
+    {
+      "sync_key": "demo:personal:2026-12-12:1700:eng",
+      "subject_id": "english",
+      "date": "2026-12-12",
+      "start": "2026-12-12T17:00:00+03:00",
+      "end": "2026-12-12T18:00:00+03:00",
+      "title": "Английский язык — занятие с репетитором",
+      "kind": "personal",
+      "location": "Онлайн",
+      "notes": "Регулярное личное занятие.",
+      "auto_record": false
+    }
+  ],
+  "calendar_deadlines": [
+    {
+      "sync_key": "demo:window:2026-12-21:session",
+      "subject_id": "ml",
+      "all_day": true,
+      "start": "2026-12-21",
+      "end": "2026-12-31",
+      "title": "Зимняя зачётная неделя (21–30.12)",
+      "description": "Основное окно зачётов и защит проектов.",
+      "color": "6"
+    },
+    {
+      "sync_key": "demo:dl:2026-12-20:ml-hw2",
+      "subject_id": "ml",
+      "all_day": true,
+      "start": "2026-12-20",
+      "end": "2026-12-21",
+      "title": "[ДЕДЛАЙН] ML ДЗ 2 — сдача ноутбука",
+      "description": "Загрузить решение в форму: https://example.edu/ml-hw2",
+      "color": "11"
+    }
+  ],
+  "daily_plan": [
+    {
+      "date": "2026-12-10",
+      "label": "Четверг, 10 декабря",
+      "rest_day": false,
+      "theme": "День МТ: утром Deep Work (самообучение + статистика), обед 14:00–15:00, после обеда лёгкая запись на слот и английский",
+      "items": [
+        {
+          "id": "dp-demo-10-dl",
+          "track": "personal",
+          "subject_id": "self_study",
+          "slot_kind": "deep",
+          "start": "2026-12-10T10:00:00+03:00",
+          "end": "2026-12-10T11:15:00+03:00",
+          "minutes": 75,
+          "title": "Deep Learning (сам.): досмотреть урок 3 и реализовать BatchNorm руками",
+          "step_badge": "Утро · Deep Work",
+          "notes": "Без копипасты: написать forward/backward и сверить градиенты.",
+          "url": "https://www.youtube.com/",
+          "done": false
+        },
+        {
+          "id": "dp-demo-10-stat",
+          "track": "study",
+          "subject_id": "stats",
+          "slot_kind": "deep",
+          "start": "2026-12-10T11:30:00+03:00",
+          "end": "2026-12-10T12:30:00+03:00",
+          "minutes": 60,
+          "title": "Статистика: доделать расчёты ЛР 2 к завтрашней очной паре",
+          "step_badge": "К пт 11.12",
+          "notes": "Проверить гетероскедастичность и сохранить графики.",
+          "url": "",
+          "done": false
+        },
+        {
+          "id": "dp-demo-10-music1",
+          "track": "personal",
+          "subject_id": "music",
+          "slot_kind": "piano",
+          "start": "2026-12-10T13:00:00+03:00",
+          "end": "2026-12-10T13:30:00+03:00",
+          "minutes": 30,
+          "title": "Музыкальная практика (сессия 1/2 — 30 мин)",
+          "step_badge": "Сессия 1/2",
+          "notes": "Разбор сложного фрагмента в медленном темпе.",
+          "url": "",
+          "done": true
+        },
+        {
+          "id": "dp-demo-10-slot",
+          "track": "study",
+          "subject_id": "stats",
+          "slot_kind": "admin",
+          "start": "2026-12-10T15:15:00+03:00",
+          "end": "2026-12-10T15:25:00+03:00",
+          "minutes": 10,
+          "title": "Лёгкое: записаться на 10-мин слот защиты проекта по статистике",
+          "step_badge": "Лёгкое · 10 мин",
+          "notes": "Выбрать удобное время на 17–18.12.",
+          "url": "https://example.edu/stat-slots",
+          "done": false
+        },
+        {
+          "id": "dp-demo-10-eng",
+          "track": "personal",
+          "subject_id": "english",
+          "slot_kind": "english",
+          "start": "2026-12-10T16:00:00+03:00",
+          "end": "2026-12-10T16:40:00+03:00",
+          "minutes": 40,
+          "title": "Английский: упражнения 11–20 к субботнему уроку",
+          "step_badge": "40 мин",
+          "notes": "Подготовить вопросы по грамматике.",
+          "url": "",
+          "done": false
+        },
+        {
+          "id": "dp-demo-10-music2",
+          "track": "personal",
+          "subject_id": "music",
+          "slot_kind": "piano",
+          "start": "2026-12-10T20:30:00+03:00",
+          "end": "2026-12-10T21:00:00+03:00",
+          "minutes": 30,
+          "title": "Музыкальная практика (сессия 2/2 — 30 мин)",
+          "step_badge": "Сессия 2/2",
+          "notes": "Зазор > 7 часов от первой сессии.",
+          "url": "",
+          "done": false
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "label": "Пятница, 11 декабря",
+      "rest_day": false,
+      "theme": "Утром ML Colab + шаг 1/3 ДЗ 2, в 16:00 очная пара Статистики",
+      "items": [
+        {
+          "id": "dp-demo-11-ml",
+          "track": "study",
+          "subject_id": "ml",
+          "slot_kind": "deep",
+          "start": "2026-12-11T10:00:00+03:00",
+          "end": "2026-12-11T11:30:00+03:00",
+          "minutes": 90,
+          "title": "ML Лаб. 10: пройти Colab-практикум и запустить baseline ДЗ 2 (Шаг 1/3)",
+          "step_badge": "Шаг 1/3",
+          "notes": "Проверить OOF-метрику и отсутствие утечек.",
+          "url": "https://colab.research.google.com/",
+          "done": false
+        },
+        {
+          "id": "dp-demo-11-music1",
+          "track": "personal",
+          "subject_id": "music",
+          "slot_kind": "piano",
+          "start": "2026-12-11T12:30:00+03:00",
+          "end": "2026-12-11T13:00:00+03:00",
+          "minutes": 30,
+          "title": "Музыкальная практика (сессия 1/2 — 30 мин)",
+          "step_badge": "Сессия 1/2",
+          "notes": "",
+          "url": "",
+          "done": false
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "label": "Воскресенье, 13 декабря",
+      "rest_day": true,
+      "theme": "День полного восстановления — 0 учебных задач",
+      "items": [
+        {
+          "id": "dp-demo-13-music1",
+          "track": "personal",
+          "subject_id": "music",
+          "slot_kind": "piano",
+          "start": "2026-12-13T12:30:00+03:00",
+          "end": "2026-12-13T13:00:00+03:00",
+          "minutes": 30,
+          "title": "Музыкальная практика (сессия 1/2 — 30 мин)",
+          "step_badge": "Отдых",
+          "notes": "",
+          "url": "",
+          "done": false
+        },
+        {
+          "id": "dp-demo-13-music2",
+          "track": "personal",
+          "subject_id": "music",
+          "slot_kind": "piano",
+          "start": "2026-12-13T19:30:00+03:00",
+          "end": "2026-12-13T20:00:00+03:00",
+          "minutes": 30,
+          "title": "Музыкальная практика (сессия 2/2 — 30 мин)",
+          "step_badge": "Отдых",
+          "notes": "",
+          "url": "",
+          "done": false
+        }
+      ]
+    }
+  ]
+}
