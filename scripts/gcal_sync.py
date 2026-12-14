@@ -179,6 +179,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--cal", default="", help="Google Calendar ID (defaults to meta.calendar_id or primary)")
+    parser.add_argument("--no-validate", action="store_true", help="Skip strict validate_state gate")
     args = parser.parse_args()
 
     if not STATE_PATH.exists():
@@ -186,6 +187,16 @@ def main() -> int:
         return 1
 
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    if not args.no_validate:
+        import validate_state
+        vres = validate_state.validate(state, is_demo=False)
+        for w in vres["warnings"]:
+            print(f"[VALIDATE WARN] {w['code']} ({w['path']}): {w['msg']}", file=sys.stderr)
+        if not vres["ok"]:
+            for e in vres["errors"]:
+                print(f"[VALIDATE ERROR] {e['code']} ({e['path']}): {e['msg']}", file=sys.stderr)
+            print("Aborting gcal_sync due to validate_state errors (pass --no-validate to override).", file=sys.stderr)
+            return 1
     cal_id = args.cal or state.get("meta", {}).get("calendar_id") or "primary"
 
     sync_map: dict[str, dict] = {}
@@ -227,7 +238,7 @@ def main() -> int:
             skipped += 1
             continue
 
-        if existing and existing.get("event_id") and not item["all_day"]:
+        if existing and existing.get("event_id") and not item["all_day"] and not existing.get("all_day", False):
             cmd = [
                 "mutate", "update", existing["event_id"],
                 "--cal", cal_id,
@@ -248,12 +259,25 @@ def main() -> int:
             if proc.returncode == 0:
                 existing["hash"] = h
                 existing["summary"] = item["summary"]
+                existing["all_day"] = False
                 updated += 1
                 print(f"[UPDATED] {key} -> {existing['event_id']}")
             else:
                 failed += 1
                 print(f"[FAIL UPDATE] {key}: {proc.stderr or proc.stdout}", file=sys.stderr)
             continue
+
+        # Delete previous event before recreating all_day / changed-type events (prevents orphan duplicates)
+        if existing and existing.get("event_id"):
+            old_id = existing["event_id"]
+            if args.dry_run:
+                print(f"[DRY RECREATE-DELETE] {key} -> {old_id}")
+            else:
+                dproc = run_gcal(exe, ["mutate", "delete", old_id, "--cal", cal_id, "--send-updates", "none"])
+                if dproc.returncode == 0 or "410" in (dproc.stderr or "") or "not found" in (dproc.stderr or "").lower():
+                    print(f"[RECREATE-DELETED] {key} -> {old_id}")
+                else:
+                    print(f"[WARN RECREATE-DELETE] {key}: {dproc.stderr or dproc.stdout}", file=sys.stderr)
 
         cmd = [
             "mutate", "create",
@@ -283,6 +307,7 @@ def main() -> int:
                 "hash": h,
                 "summary": item["summary"],
                 "start": item["start"],
+                "all_day": item["all_day"],
             }
             created += 1
             print(f"[CREATED] {key} -> id={ev_id} link={link}")

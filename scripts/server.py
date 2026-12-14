@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE_PATH = ROOT / "memory" / "state.json"
 EXAMPLE_STATE_PATH = ROOT / "memory" / "state.example.json"
 DASHBOARD_HTML = ROOT / "dashboard" / "index.html"
+DRAFTS_DIR = (ROOT / "drafts").resolve()
+DRAFT_EXTS = {".md", ".txt", ".html", ".json", ".py", ".ipynb", ".pdf", ".docx", ".csv"}
+DRAFT_TEXT_EXTS = {".md", ".txt", ".json", ".py", ".csv"}
 STATE_LOCK = threading.Lock()
 DEMO_MODE = False
 DEMO_STATE: dict | None = None
@@ -56,9 +59,50 @@ def save_state(state: dict) -> None:
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(STATE_PATH)
     try:
-        build_dashboard.build(STATE_PATH)
+        build_dashboard.build(STATE_PATH, strict=False)
     except Exception:
         pass
+
+
+def resolve_draft_file(rel_path: str) -> tuple[Path | None, int]:
+    raw = unquote(rel_path).lstrip("/")
+    if not raw or ".." in Path(raw).parts or any(p.startswith(".") for p in Path(raw).parts):
+        return None, HTTPStatus.FORBIDDEN
+    DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
+    candidate = (DRAFTS_DIR / raw).resolve()
+    try:
+        candidate.relative_to(DRAFTS_DIR)
+    except ValueError:
+        return None, HTTPStatus.FORBIDDEN
+    if candidate.suffix.lower() not in DRAFT_EXTS:
+        return None, HTTPStatus.FORBIDDEN
+    if not candidate.exists() or not candidate.is_file():
+        return None, HTTPStatus.NOT_FOUND
+    return candidate, HTTPStatus.OK
+
+
+def render_draft_viewer(target: Path, text: str) -> bytes:
+    safe_name = html_lib.escape(target.name)
+    safe_text = html_lib.escape(text)
+    js_text = json.dumps(text, ensure_ascii=False).replace("</", "<\\/")
+    page = (
+        "<!doctype html><html lang='ru'><head><meta charset='utf-8'>"
+        f"<meta name='viewport' content='width=device-width,initial-scale=1'><title>{safe_name}</title>"
+        "<style>"
+        "body{background:#121210;color:#ece9e1;font:14px/1.65 ui-monospace,Consolas,monospace;max-width:920px;margin:28px auto;padding:0 20px}"
+        ".bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #2b2a26;margin-bottom:18px;flex-wrap:wrap}"
+        "a{color:#98b4d0;text-decoration:none}a:hover{text-decoration:underline}"
+        "button{background:#23221e;color:#ece9e1;border:1px solid #3c3a34;border-radius:8px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}"
+        "button:hover{background:#2d2c26}pre{white-space:pre-wrap;word-wrap:break-word;margin:0}"
+        "</style></head><body>"
+        f"<div class='bar'><div><a href='/'>← Назад в дашборд</a> · <strong>{safe_name}</strong></div>"
+        "<button id='copyBtn' type='button'>Копировать текст</button></div>"
+        f"<pre>{safe_text}</pre>"
+        f"<script>const RAW={js_text};const b=document.getElementById('copyBtn');"
+        "b.onclick=async()=>{try{await navigator.clipboard.writeText(RAW);b.textContent='Скопировано ✓';setTimeout(()=>b.textContent='Копировать текст',1800);}catch{b.textContent='Выделите вручную';}};</script>"
+        "</body></html>"
+    )
+    return page.encode("utf-8")
 
 
 def resolve_lecture_link(lecture_id: str, idx: int) -> Path | None:
@@ -115,7 +159,7 @@ class CuratorHandler(BaseHTTPRequestHandler):
 
         if path in ("/", "/index.html"):
             if not DASHBOARD_HTML.exists():
-                build_dashboard.build(active_state_path())
+                build_dashboard.build(active_state_path(), strict=False)
             self.send_bytes(DASHBOARD_HTML.read_bytes(), "text/html; charset=utf-8")
             return
 
@@ -126,6 +170,19 @@ class CuratorHandler(BaseHTTPRequestHandler):
 
         if path == "/api/health":
             self.send_json({"ok": True, "demo": DEMO_MODE or not STATE_PATH.exists()})
+            return
+
+        if path.startswith("/draft/"):
+            target, status = resolve_draft_file(path[len("/draft/"):])
+            if not target:
+                self.send_error(status, "Draft not found" if status == HTTPStatus.NOT_FOUND else "Forbidden")
+                return
+            if target.suffix.lower() in DRAFT_TEXT_EXTS:
+                text = target.read_text(encoding="utf-8", errors="replace")
+                self.send_bytes(render_draft_viewer(target, text), "text/html; charset=utf-8")
+                return
+            ctype, _ = mimetypes.guess_type(str(target))
+            self.send_bytes(target.read_bytes(), ctype or "application/octet-stream")
             return
 
         if path.startswith("/artifact/"):
@@ -245,7 +302,7 @@ def main() -> int:
     DEMO_MODE = args.demo
 
     src = active_state_path()
-    build_dashboard.build(src)
+    build_dashboard.build(src, strict=False)
     mode_tag = " [DEMO]" if (DEMO_MODE or not STATE_PATH.exists()) else ""
     srv = ThreadingHTTPServer((args.host, args.port), CuratorHandler)
     print(f"Good Study Curator Dashboard{mode_tag} running at http://{args.host}:{args.port}/", flush=True)

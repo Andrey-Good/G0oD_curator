@@ -16,16 +16,17 @@ Immediately update `memory/user_profile.md` (and `memory/state.json -> meta` / `
 2. **Personal Tracks, Habits & Travel/Life Logistics:**
    - Adding/pausing tutors, self-study courses (e.g., watch + practice homework loop per video), instruments/sports with minimum spacing rules, or life-admin/travel deadlines (e.g., document renewals, subscription renewals, holiday travel rules separating in-person/proctored tests from remote calls).
    - Measured pace updates in `state.json -> velocity_calibration` whenever real progress is observed in live notebooks/files.
-3. **Subject Priorities & Effort Strategy:**
-   - Which subjects deserve deep mastery vs. «minimum text & formatting for maximum grade» efficiency.
+3. **Subject Priorities, GPA/Ranking Strategy & Effort Mode:**
+   - Whether the user targets **top-cohort GPA / scholarship / honors** (maximize points across gradable work; subtract ONLY truly redundant work, official exemptions, or wrong cohorts — never drop gradable tasks at bare minimum pass thresholds) vs. minimum-pass efficiency on selected non-core subjects.
+   - Which subjects deserve deep mastery vs. «minimum text & formatting for maximum grade» efficiency, and whether mid-semester empty gradebooks are normal for their institution.
    - Which subjects are closed/exempt (immediately stop scheduling classes/reminders for them).
    - Manual changes to `meta.lecture_watchlist_subjects` (NEVER auto-add new subjects without asking!).
 4. **Source & Channel Preferences:**
    - New chats, DMs (classmates, teammates, teachers), portals, cloud folders, or noisy channels to mute/ignore.
    - Specific portal quirks (e.g., preferred domain, avoiding public pages that rate-limit, read-only preview checks).
 5. **Output, Calendar & Autonomy Preferences:**
-   - Audit frequency & times (e.g., twice daily at 11:00 & 21:00).
-   - Autonomy boundaries (Google Calendar auto-edit/delete, mandatory per-audit calendar cleanup, `all-day` vs concrete time-slot preferences, autonomous draft creation vs. always ask before sending).
+   - Audit frequency & times (e.g., twice daily at `11:00` & `21:00`, plus optional additive `T-40m` / `T-0m` single-chat pre-class checks), Rest-Day Critical-Only Filter (`sunday_buffer`), and Zero-Delta Suppression.
+   - Autonomy boundaries (Google Calendar auto-edit/delete, mandatory per-audit calendar cleanup, `all-day` vs concrete time-slot preferences, Tier-1 local pre-work in `drafts/` vs. always confirm before Tier-2 external sends).
    - Implicit signals from the UI: checkboxes clicked or unchecked in `http://127.0.0.1:8787/` are ALWAYS ground truth.
 
 ---

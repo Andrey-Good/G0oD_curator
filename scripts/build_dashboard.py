@@ -1628,8 +1628,33 @@ function localDateISO(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
+function stateTzOffset() {
+  const tz = STATE.meta?.timezone;
+  if (tz) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' }).formatToParts(new Date());
+      const tzVal = parts.find(p => p.type === 'timeZoneName')?.value || '';
+      const m = tzVal.match(/GMT([+-]\d{2}:\d{2})/);
+      if (m) return m[1];
+      if (tzVal === 'GMT') return '+00:00';
+    } catch {}
+  }
+  const m2 = String(STATE.meta?.updated_at || '').match(/([+-]\d{2}:\d{2})$/);
+  if (m2) return m2[1];
+  const off = -new Date().getTimezoneOffset();
+  const sign = off >= 0 ? '+' : '-';
+  const hh = String(Math.floor(Math.abs(off) / 60)).padStart(2, '0');
+  const mm = String(Math.abs(off) % 60).padStart(2, '0');
+  return `${sign}${hh}:${mm}`;
+}
+
+function draftHref(relPath) {
+  const clean = String(relPath || '').replace(/^\/+/, '');
+  return IS_HTTP ? `/draft/${encodeURI(clean)}` : `../drafts/${encodeURI(clean)}`;
+}
+
 function addDaysISO(iso, delta) {
-  const d = new Date(iso + 'T12:00:00+05:00');
+  const d = new Date(iso + 'T12:00:00' + stateTzOffset());
   d.setDate(d.getDate() + delta);
   return localDateISO(d);
 }
@@ -1838,8 +1863,10 @@ async function persistMutation(endpoint, payload, localBucket, localKey, localVa
 
 /* === TASK URGENCY & HORIZON MATCHING === */
 function taskDiffHours(t) {
-  if (!t.deadline) return 99999;
-  const ms = Date.parse(t.deadline);
+  const raw = t.deadline || t.due;
+  if (!raw) return 99999;
+  const iso = raw.length === 10 ? raw + 'T23:59:00' + stateTzOffset() : raw;
+  const ms = Date.parse(iso);
   if (isNaN(ms)) return 99999;
   return (ms - Date.now()) / 3600000;
 }
@@ -1861,7 +1888,8 @@ function deadlineMatchesTask(d) {
   const dTokens = stripBrackets(d.title).toLowerCase().split(/[^a-zа-яё0-9]+/i).filter(w => w.length >= 4);
   return (STATE.tasks || []).find(t => {
     if (d.subject_id && t.subject_id !== d.subject_id) return false;
-    if (t.deadline && String(t.deadline).slice(0, 10) === dDate) return true;
+    const rawDl = t.deadline || t.due;
+    if (rawDl && String(rawDl).slice(0, 10) === dDate) return true;
     const tLow = (t.title + ' ' + (t.notes || '')).toLowerCase();
     return dTokens.some(tok => tLow.includes(tok));
   }) || null;
@@ -1869,7 +1897,7 @@ function deadlineMatchesTask(d) {
 
 function fmtDeadlineLabel(iso) {
   if (!iso) return 'Без срока';
-  const d = new Date(iso.length === 10 ? iso + 'T23:59:00+05:00' : iso);
+  const d = new Date(iso.length === 10 ? iso + 'T23:59:00' + stateTzOffset() : iso);
   if (isNaN(d)) return '';
   const todayIso = localDateISO();
   const targetIso = iso.slice(0, 10);
@@ -2027,11 +2055,12 @@ function buildDayTimeline(day, sm) {
     const isPers = isPersonalTrack(it.track);
     if (!day.rest_day && trackFilter === 'study' && isPers) return;
     if (!day.rest_day && trackFilter === 'personal' && !isPers) return;
+    const tzOff = stateTzOffset();
     entries.push({
       kind: 'plan',
       id: it.id,
-      start: it.start || `${day.date}T00:00:00+05:00`,
-      end: it.end || it.start || `${day.date}T00:00:00+05:00`,
+      start: it.start || `${day.date}T00:00:00${tzOff}`,
+      end: it.end || it.start || `${day.date}T00:00:00${tzOff}`,
       item: it,
       subj: sm[it.subject_id],
     });
@@ -2055,16 +2084,19 @@ function buildDayTimeline(day, sm) {
 
   entries.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
 
-  // Dynamic Lunch Rule: check overlap with [14:00, 15:00)
-  const lStart = `${day.date}T14:00:00+05:00`;
-  const lEnd = `${day.date}T15:00:00+05:00`;
+  // Dynamic Lunch Rule using STATE.meta.lunch_window
+  const tzOff = stateTzOffset();
+  const lwRaw = String(STATE.meta?.lunch_window || '14:00-15:00').replace('–', '-');
+  const [lwA, lwB] = lwRaw.includes('-') ? lwRaw.split('-', 2).map(x => x.trim()) : ['14:00', '15:00'];
+  const lStart = `${day.date}T${lwA}:00${tzOff}`;
+  const lEnd = `${day.date}T${lwB}:00${tzOff}`;
   const overlapsLunch = entries.find(e => e.start < lEnd && e.end > lStart);
-  const lunchSortKey = overlapsLunch ? `${day.date}T13:30:00+05:00` : lStart;
+  const lunchSortKey = overlapsLunch ? `${day.date}T13:30:00${tzOff}` : lStart;
   const lunchLabel = day.rest_day
-    ? '14:00–15:00 · Обед'
+    ? `${lwA}–${lwB} · Обед`
     : overlapsLunch
       ? `13:30–14:30 · Ранний обед (пара в ${overlapsLunch.start.slice(11, 16)})`
-      : '14:00–15:00 · Обед — без задач';
+      : `${lwA}–${lwB} · Обед — без задач`;
 
   entries.push({ kind: 'lunch', id: `lunch-${day.date}`, start: lunchSortKey, end: lunchSortKey, label: lunchLabel });
   entries.sort((a, b) => a.start.localeCompare(b.start) || (a.kind === 'lunch' ? -1 : 1));
@@ -2109,7 +2141,7 @@ function renderToday(autoScrollStrip = false) {
 
   // 14-day switcher
   const dayPillsHtml = plans.map(p => {
-    const dObj = new Date(p.date + 'T12:00:00+05:00');
+    const dObj = new Date(p.date + 'T12:00:00' + stateTzOffset());
     const wk = dObj.toLocaleDateString('ru-RU', { weekday: 'short' });
     const wkCap = wk.charAt(0).toUpperCase() + wk.slice(1).replace(/\.$/, '');
     const dd = p.date.slice(8, 10);
@@ -2173,18 +2205,19 @@ function renderToday(autoScrollStrip = false) {
       const enHM = it.end ? it.end.slice(11, 16) : '';
       const dur = it.minutes ? `${it.minutes}м` : '';
       const notesOpen = expandedNotes.has(it.id);
-      const subjName = it.slot_kind === 'rest' ? 'Отдых' : (e.subj?.short_title || it.subject_id || '');
+      const isRestSlot = it.slot_kind === 'rest';
+      const subjName = isRestSlot ? 'Отдых' : (e.subj?.short_title || it.subject_id || '');
       return `
-        <div class="timetable-row hover-subtle ${it.done ? 'is-done' : ''} ${isNow ? 'is-now' : isNext ? 'is-next' : ''}" id="plan-row-${esc(it.id)}">
+        <div class="timetable-row hover-subtle ${(!isRestSlot && it.done) ? 'is-done' : ''} ${isNow ? 'is-now' : isNext ? 'is-next' : ''}" id="plan-row-${esc(it.id)}">
           <div class="time-gutter">
             <span class="time-range-desktop">${esc(stHM)}${enHM ? `–${esc(enHM)}` : ''}</span>
             <span class="time-sub time-range-desktop">${esc(dur)}</span>
             <span class="time-end-mobile" style="color:var(--color-text-secondary)">${esc(stHM)}</span>
             <span class="time-end-mobile">${esc(enHM)}</span>
           </div>
-          <button type="button" class="check-btn" role="checkbox" aria-checked="${it.done ? 'true' : 'false'}" aria-label="Отметить шаг выполненным: ${esc(it.title)}" onclick="togglePlanItem('${esc(it.id)}', this)">
-            <span class="check-box">${CHECK_SVG}</span>
-          </button>
+          ${isRestSlot
+            ? `<div class="pin-slot" aria-hidden="true"><span class="signal-dot warning" style="opacity:.65"></span></div>`
+            : `<button type="button" class="check-btn" role="checkbox" aria-checked="${it.done ? 'true' : 'false'}" aria-label="Отметить шаг выполненным: ${esc(it.title)}" onclick="togglePlanItem('${esc(it.id)}', this)"><span class="check-box">${CHECK_SVG}</span></button>`}
           <div class="row-content">
             <div class="row-main">
               <div class="row-title-block">
@@ -2192,6 +2225,7 @@ function renderToday(autoScrollStrip = false) {
               </div>
               <div class="row-trailing">
                 <span>${esc(subjName)}</span>
+                ${it.draft ? `<a class="chip-link" href="${esc(draftHref(it.draft))}" target="_blank" rel="noopener">${esc(it.draft_label || 'Черновик')} ↗</a>` : ''}
                 ${it.url ? `<a class="inline-link" href="${esc(it.url)}" target="_blank" rel="noopener">Открыть ↗</a>` : ''}
               </div>
             </div>
@@ -2365,9 +2399,11 @@ function renderHorizon() {
         id: t.id,
         title: t.title,
         subject_id: t.subject_id,
-        deadline: t.deadline || '',
+        deadline: t.deadline || t.due || '',
         priority: t.priority,
         can_curator_draft: t.can_curator_draft,
+        draft: t.draft || '',
+        draft_label: t.draft_label || '',
         notes: t.notes || '',
         url: t.url || '',
         diffH: taskDiffHours(t),
@@ -2380,7 +2416,7 @@ function renderHorizon() {
       const endIso = String(d.end || d.start || '').slice(0, 10);
       if (endIso < todayIso) return;
       if (deadlineMatchesTask(d)) return;
-      const dlIso = d.all_day ? (d.start.slice(0, 10) + 'T23:59:00+05:00') : d.start;
+      const dlIso = d.all_day ? (d.start.slice(0, 10) + 'T23:59:00' + stateTzOffset()) : d.start;
       const diffH = (Date.parse(dlIso) - Date.now()) / 3600000;
       openEntries.push({
         isMilestone: true,
@@ -2429,6 +2465,7 @@ function renderHorizon() {
               </div>` : ''}
           </div>
           <div class="task-right ${x.crimson ? 'is-critical' : ''}">
+            ${x.draft ? `<a class="chip-link" href="${esc(draftHref(x.draft))}" target="_blank" rel="noopener">${esc(x.draft_label || 'Черновик')} ↗</a>` : ''}
             ${x.crimson ? '<span class="signal-dot critical" aria-hidden="true"></span>' : ''}
             <span class="deadline-label">${esc(dlLabel)}</span>
             <span class="link-slot">${x.url ? `<a class="inline-link" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="Открыть ссылку">↗</a>` : ''}</span>
@@ -2453,7 +2490,7 @@ function renderHorizon() {
               <div><span class="row-title">${esc(t.title)}</span> <span class="task-meta-inline">· ${esc(sm[t.subject_id]?.short_title || '')}</span></div>
               ${t.notes ? `<div class="task-meta-inline">${esc(t.notes)}</div>` : ''}
             </div>
-            <div class="task-right">${esc(fmtDDMM(t.deadline))}</div>
+            <div class="task-right">${esc(fmtDDMM(t.deadline || t.due))}</div>
           </div>`).join('')}
       </details>` : '';
 
@@ -2469,7 +2506,7 @@ function renderHorizon() {
       combined.push({
         kind: 'deadline',
         date: d.start.slice(0, 10),
-        start: d.all_day ? d.start.slice(0, 10) + 'T00:00:00+05:00' : d.start,
+        start: d.all_day ? d.start.slice(0, 10) + 'T00:00:00' + stateTzOffset() : d.start,
         end: d.end || d.start,
         d,
         matchedTask: deadlineMatchesTask(d),
@@ -2483,7 +2520,7 @@ function renderHorizon() {
     const dates = Object.keys(byDate).sort();
 
     modeHtml = dates.length ? dates.map(dt => {
-      const dObj = new Date(dt + 'T12:00:00+05:00');
+      const dObj = new Date(dt + 'T12:00:00' + stateTzOffset());
       const head = dObj.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
       const headCap = head.charAt(0).toUpperCase() + head.slice(1);
       return `
@@ -3280,9 +3317,19 @@ init();
 """
 
 
-def build(source_path: Path | None = None) -> Path:
+def build(source_path: Path | None = None, strict: bool = True) -> Path:
     src = source_path or (STATE_PATH if STATE_PATH.exists() else EXAMPLE_STATE_PATH)
     state = json.loads(src.read_text(encoding="utf-8"))
+    if strict:
+        import sys
+        import validate_state
+        vres = validate_state.validate(state, is_demo=src.name.endswith(".example.json"))
+        for w in vres["warnings"]:
+            print(f"[VALIDATE WARN] {w['code']} ({w['path']}): {w['msg']}", file=sys.stderr)
+        if not vres["ok"]:
+            for e in vres["errors"]:
+                print(f"[VALIDATE ERROR] {e['code']} ({e['path']}): {e['msg']}", file=sys.stderr)
+            raise SystemExit("Aborting build_dashboard due to validate_state errors (pass --no-validate to override).")
     embedded = json.dumps(state, ensure_ascii=False).replace("</", "<\\/")
     html = HTML_TEMPLATE.replace("__EMBEDDED_STATE_JSON__", embedded)
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
@@ -3292,4 +3339,8 @@ def build(source_path: Path | None = None) -> Path:
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-validate", action="store_true", help="Skip strict validate_state gate")
+    args = ap.parse_args()
+    build(strict=not args.no_validate)

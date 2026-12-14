@@ -45,10 +45,6 @@
             {"label": "Таблица записи", "url": "https://example.edu/stat-slots"},
             {"label": "Письмо в Gmail", "url": "https://mail.google.com"}
           ]
-        },
-        {
-          "text": "Английский и остальные 12 чатов: тихо, новых заданий и переносов нет.",
-          "links": []
         }
       ],
       "action_url": "",
@@ -67,10 +63,6 @@
           "links": [
             {"label": "Ведомость оценок", "url": "https://example.edu/grades"}
           ]
-        },
-        {
-          "text": "В остальных каналах без срочных обновлений.",
-          "links": []
         }
       ],
       "action_url": "",
@@ -329,16 +321,6 @@
   ],
   "calendar_deadlines": [
     {
-      "sync_key": "demo:window:2026-12-21:session",
-      "subject_id": "ml",
-      "all_day": true,
-      "start": "2026-12-21",
-      "end": "2026-12-31",
-      "title": "Зимняя зачётная неделя (21–30.12)",
-      "description": "Основное окно зачётов и защит проектов.",
-      "color": "6"
-    },
-    {
       "sync_key": "demo:dl:2026-12-20:ml-hw2",
       "subject_id": "ml",
       "all_day": true,
@@ -482,33 +464,19 @@
       "date": "2026-12-13",
       "label": "Воскресенье, 13 декабря",
       "rest_day": true,
-      "theme": "День полного восстановления — 0 учебных задач",
+      "theme": "День полного восстановления — 0 учебных задач и 0 регулярных тренировок",
       "items": [
         {
-          "id": "dp-demo-13-music1",
+          "id": "dp-demo-13-rest",
           "track": "personal",
           "subject_id": "music",
-          "slot_kind": "piano",
-          "start": "2026-12-13T12:30:00+03:00",
-          "end": "2026-12-13T13:00:00+03:00",
-          "minutes": 30,
-          "title": "Музыкальная практика (сессия 1/2 — 30 мин)",
+          "slot_kind": "rest",
+          "start": "2026-12-13T16:00:00+03:00",
+          "end": "2026-12-13T18:00:00+03:00",
+          "minutes": 120,
+          "title": "Чтение и фильм дня (осознанный отдых без учёбы)",
           "step_badge": "Отдых",
-          "notes": "",
-          "url": "",
-          "done": false
-        },
-        {
-          "id": "dp-demo-13-music2",
-          "track": "personal",
-          "subject_id": "music",
-          "slot_kind": "piano",
-          "start": "2026-12-13T19:30:00+03:00",
-          "end": "2026-12-13T20:00:00+03:00",
-          "minutes": 30,
-          "title": "Музыкальная практика (сессия 2/2 — 30 мин)",
-          "step_badge": "Отдых",
-          "notes": "",
+          "notes": "Слоты отдыха не имеют чекбоксов и никогда не копятся в долгах.",
           "url": "",
           "done": false
         }
