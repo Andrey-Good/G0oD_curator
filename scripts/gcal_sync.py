@@ -27,6 +27,8 @@ def sanitize_win_arg(text: str, is_cmd: bool) -> str:
     text = text.replace("\r\n", " ").replace("\n", " | ")
     if is_cmd:
         text = text.replace("%", "%%").replace('"', "'")
+        if any(ch in text for ch in "&|<>") and " " not in text:
+            text = text + " "
     return text
 
 
@@ -72,7 +74,9 @@ def build_desired_events(state: dict) -> list[dict]:
             continue
         kind = ev.get("kind", "in_person")
         is_exempt = bool(re.search(r"освобождён|optional|exempt", (ev.get("title", "") + " " + ev.get("notes", "")), re.I))
-        if is_exempt:
+        if ev.get("color"):
+            color = str(ev["color"])
+        elif is_exempt:
             color = "8"  # graphite — optional/exempt
         elif kind == "personal":
             color = "3"  # grape — personal lesson/tutor
@@ -120,8 +124,10 @@ def build_desired_events(state: dict) -> list[dict]:
         "english": "3",   # Grape — Language / Tutor
         "piano": "4",     # Flamingo — Serious motor-cognitive hobby/practice
         "practice": "4",
+        "habit": "4",
         "admin": "2",     # Sage — Light routine/admin
         "proctor": "2",
+        "rest": "5",      # Banana — Intentional rest-day restoration (reading, games, film)
     }
     subj_map = {s["id"]: s.get("short_title", s["id"]) for s in (state.get("subjects") or [])}
     for day in state.get("daily_plan") or []:
@@ -132,7 +138,7 @@ def build_desired_events(state: dict) -> list[dict]:
             prefix = "✓ " if it.get("done") else ""
             slot_kind = it.get("slot_kind", "deep")
             color = str(it.get("color") or slot_colors.get(slot_kind, "1"))
-            subj_name = subj_map.get(it.get("subject_id", ""), "")
+            subj_name = "Отдых" if slot_kind == "rest" else subj_map.get(it.get("subject_id", ""), "")
             desc_parts = []
             if subj_name:
                 desc_parts.append(f"Трек: {subj_name}")
@@ -150,7 +156,7 @@ def build_desired_events(state: dict) -> list[dict]:
                     "start": it["start"],
                     "end": it["end"],
                     "all_day": False,
-                    "location": it.get("url", ""),
+                    "location": it.get("location") or it.get("url", ""),
                     "description": " | ".join(desc_parts),
                     "color": color,
                 }

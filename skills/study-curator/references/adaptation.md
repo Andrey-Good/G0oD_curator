@@ -8,12 +8,14 @@ The curator becomes genuinely personal by learning from the user over time — *
 
 Immediately update `memory/user_profile.md` (and `memory/state.json -> meta` / `memory/sources.md` when relevant) whenever the user reveals or changes:
 
-1. **Schedule & Energy Rhythm:**
+1. **Schedule, Commute & Energy Rhythm:**
    - Peak cognitive windows (e.g., morning coffee/mate days, late-night focus, gym days).
+   - Commute / preparation buffers for in-person days (e.g., 30 min normal campus, 60 min distant campus).
    - Protected meal/break windows (`meta.lunch_window`).
-   - Rest days (e.g., Sunday = 0 study/work tasks) or workload cap changes (e.g., removing an 8-hour limit).
-2. **Personal Tracks & Habits:**
-   - Adding/pausing tutors, self-study courses (e.g., watch + practice homework loop per video), instruments/sports with minimum spacing rules, or life-admin deadlines.
+   - Rest days (e.g., Sunday = 0 study/work tasks, whether recurring habits pause on rest days, and whether to offer an intentional `slot_kind: "rest"` framework for reading/games/film) or workload cap changes.
+2. **Personal Tracks, Habits & Travel/Life Logistics:**
+   - Adding/pausing tutors, self-study courses (e.g., watch + practice homework loop per video), instruments/sports with minimum spacing rules, or life-admin/travel deadlines (e.g., document renewals, subscription renewals, holiday travel rules separating in-person/proctored tests from remote calls).
+   - Measured pace updates in `state.json -> velocity_calibration` whenever real progress is observed in live notebooks/files.
 3. **Subject Priorities & Effort Strategy:**
    - Which subjects deserve deep mastery vs. «minimum text & formatting for maximum grade» efficiency.
    - Which subjects are closed/exempt (immediately stop scheduling classes/reminders for them).
@@ -21,9 +23,9 @@ Immediately update `memory/user_profile.md` (and `memory/state.json -> meta` / `
 4. **Source & Channel Preferences:**
    - New chats, DMs (classmates, teammates, teachers), portals, cloud folders, or noisy channels to mute/ignore.
    - Specific portal quirks (e.g., preferred domain, avoiding public pages that rate-limit, read-only preview checks).
-5. **Output & Autonomy Preferences:**
+5. **Output, Calendar & Autonomy Preferences:**
    - Audit frequency & times (e.g., twice daily at 11:00 & 21:00).
-   - Autonomy boundaries (Google Calendar auto-edit/delete, autonomous draft creation vs. always ask before sending).
+   - Autonomy boundaries (Google Calendar auto-edit/delete, mandatory per-audit calendar cleanup, `all-day` vs concrete time-slot preferences, autonomous draft creation vs. always ask before sending).
    - Implicit signals from the UI: checkboxes clicked or unchecked in `http://127.0.0.1:8787/` are ALWAYS ground truth.
 
 ---

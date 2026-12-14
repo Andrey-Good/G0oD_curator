@@ -2136,7 +2136,9 @@ function renderToday(autoScrollStrip = false) {
   const carryover = [];
   if (day.date === todayIso) {
     plans.filter(p => p.date < todayIso).forEach(p => {
-      (p.items || []).filter(x => !x.done).forEach(x => carryover.push({ ...x, _fromDate: p.date }));
+      (p.items || [])
+        .filter(x => !x.done && !x.skipped && !x.rolled_over && x.slot_kind !== 'piano' && x.slot_kind !== 'practice' && x.slot_kind !== 'habit' && x.slot_kind !== 'rest')
+        .forEach(x => carryover.push({ ...x, _fromDate: p.date }));
     });
   }
   let carryHtml = '';
@@ -2171,7 +2173,7 @@ function renderToday(autoScrollStrip = false) {
       const enHM = it.end ? it.end.slice(11, 16) : '';
       const dur = it.minutes ? `${it.minutes}м` : '';
       const notesOpen = expandedNotes.has(it.id);
-      const subjName = e.subj?.short_title || it.subject_id || '';
+      const subjName = it.slot_kind === 'rest' ? 'Отдых' : (e.subj?.short_title || it.subject_id || '');
       return `
         <div class="timetable-row hover-subtle ${it.done ? 'is-done' : ''} ${isNow ? 'is-now' : isNext ? 'is-next' : ''}" id="plan-row-${esc(it.id)}">
           <div class="time-gutter">
