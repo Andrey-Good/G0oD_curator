@@ -2119,6 +2119,40 @@ function buildDayTimeline(day, sm) {
   return { entries, nowIdx, nextIdx };
 }
 
+function itemMinutes(x) {
+  const explicit = Number(x?.minutes) || Number(x?.duration_min);
+  if (explicit > 0) return explicit;
+  if (x?.start && x?.end) {
+    const diff = Math.round((Date.parse(x.end) - Date.parse(x.start)) / 60000);
+    if (Number.isFinite(diff) && diff > 0) return diff;
+  }
+  return 0;
+}
+
+async function openLocalBtn(btnEl) {
+  const rawPath = btnEl?.getAttribute('data-local-path') || '';
+  if (!rawPath) return;
+  if (IS_HTTP) {
+    try {
+      const r = await fetch('/api/open-local', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: rawPath }),
+      });
+      if (r.ok) {
+        showToast('Открыто в файловом менеджере');
+        return;
+      }
+    } catch {}
+  }
+  try {
+    await navigator.clipboard.writeText(rawPath);
+    showToast(`Путь скопирован: ${rawPath}`);
+  } catch {
+    showToast(rawPath);
+  }
+}
+
 function renderToday(autoScrollStrip = false) {
   const mount = document.getElementById('view-today');
   const plans = STATE.daily_plan || [];
@@ -2155,8 +2189,9 @@ function renderToday(autoScrollStrip = false) {
 
   const items = day.items || [];
   const doneCount = items.filter(x => x.done).length;
+  const openCount = items.length - doneCount;
   const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
-  const remMins = items.filter(x => !x.done).reduce((a, x) => a + (Number(x.minutes) || 0), 0);
+  const remMins = items.filter(x => !x.done).reduce((a, x) => a + itemMinutes(x), 0);
   const isMT = /\bдень мт\b/i.test(day.theme || '') && !/без мт/i.test(day.theme || '');
 
   // Zone A: Unread audits
@@ -2203,10 +2238,22 @@ function renderToday(autoScrollStrip = false) {
       const it = e.item;
       const stHM = it.start ? it.start.slice(11, 16) : '';
       const enHM = it.end ? it.end.slice(11, 16) : '';
-      const dur = it.minutes ? `${it.minutes}м` : '';
+      const mins = itemMinutes(it);
+      const dur = mins ? `${mins}м` : '';
       const notesOpen = expandedNotes.has(it.id);
       const isRestSlot = it.slot_kind === 'rest';
       const subjName = isRestSlot ? 'Отдых' : (e.subj?.short_title || it.subject_id || '');
+      const extraLinksHtml = (Array.isArray(it.links) ? it.links : []).map(lk => {
+        if (!lk) return '';
+        if (lk.path) {
+          return `<button type="button" class="chip-link" data-local-path="${esc(lk.path)}" onclick="openLocalBtn(this)">📁 ${esc(lk.label || 'Папка')}</button>`;
+        }
+        if (lk.url) {
+          return `<a class="inline-link" href="${esc(lk.url)}" target="_blank" rel="noopener">${esc(lk.label || shortHostLabel(lk.url).replace(/\s*↗$/, ''))} ↗</a>`;
+        }
+        return '';
+      }).join('');
+      const mainUrlLabel = it.url_label || (it.url ? shortHostLabel(it.url).replace(/\s*↗$/, '') : 'Открыть');
       return `
         <div class="timetable-row hover-subtle ${(!isRestSlot && it.done) ? 'is-done' : ''} ${isNow ? 'is-now' : isNext ? 'is-next' : ''}" id="plan-row-${esc(it.id)}">
           <div class="time-gutter">
@@ -2225,8 +2272,10 @@ function renderToday(autoScrollStrip = false) {
               </div>
               <div class="row-trailing">
                 <span>${esc(subjName)}</span>
+                ${it.local_path ? `<button type="button" class="chip-link" data-local-path="${esc(it.local_path)}" onclick="openLocalBtn(this)">📁 ${esc(it.local_label || 'Папка')}</button>` : ''}
                 ${it.draft ? `<a class="chip-link" href="${esc(draftHref(it.draft))}" target="_blank" rel="noopener">${esc(it.draft_label || 'Черновик')} ↗</a>` : ''}
-                ${it.url ? `<a class="inline-link" href="${esc(it.url)}" target="_blank" rel="noopener">Открыть ↗</a>` : ''}
+                ${it.url ? `<a class="inline-link" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(mainUrlLabel)} ↗</a>` : ''}
+                ${extraLinksHtml}
               </div>
             </div>
             ${it.notes ? `
@@ -2319,7 +2368,11 @@ function renderToday(autoScrollStrip = false) {
   const subMetaParts = [];
   if (isMT) subMetaParts.push('День МТ');
   if (!day.rest_day) {
-    subMetaParts.push(remMins ? `Осталось ~${fmtMins(remMins)}` : (items.length ? 'День закрыт ✓' : 'Нет задач'));
+    subMetaParts.push(
+      openCount === 0
+        ? (items.length ? 'День закрыт ✓' : 'Нет задач')
+        : (remMins ? `Осталось ~${fmtMins(remMins)}` : `Осталось шагов: ${openCount}`)
+    );
   }
 
   mount.innerHTML = `
@@ -2404,6 +2457,8 @@ function renderHorizon() {
         can_curator_draft: t.can_curator_draft,
         draft: t.draft || '',
         draft_label: t.draft_label || '',
+        local_path: t.local_path || '',
+        local_label: t.local_label || '',
         notes: t.notes || '',
         url: t.url || '',
         diffH: taskDiffHours(t),
@@ -2465,6 +2520,7 @@ function renderHorizon() {
               </div>` : ''}
           </div>
           <div class="task-right ${x.crimson ? 'is-critical' : ''}">
+            ${x.local_path ? `<button type="button" class="chip-link" data-local-path="${esc(x.local_path)}" onclick="openLocalBtn(this)">📁 ${esc(x.local_label || 'Папка')}</button>` : ''}
             ${x.draft ? `<a class="chip-link" href="${esc(draftHref(x.draft))}" target="_blank" rel="noopener">${esc(x.draft_label || 'Черновик')} ↗</a>` : ''}
             ${x.crimson ? '<span class="signal-dot critical" aria-hidden="true"></span>' : ''}
             <span class="deadline-label">${esc(dlLabel)}</span>

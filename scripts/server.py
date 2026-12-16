@@ -14,7 +14,10 @@ import argparse
 import html as html_lib
 import json
 import mimetypes
+import os
 import re
+import subprocess
+import sys
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -117,6 +120,54 @@ def resolve_lecture_link(lecture_id: str, idx: int) -> Path | None:
                     if target.exists() and target.is_file():
                         return target
     return None
+
+
+def resolve_allowlisted_local_path(raw_path: str) -> Path | None:
+    if not raw_path or DEMO_MODE or not STATE_PATH.exists():
+        return None
+    try:
+        req = Path(raw_path).resolve()
+    except OSError:
+        return None
+    state = load_state()
+    allowed: set[Path] = set()
+    for day in state.get("daily_plan", []):
+        for it in day.get("items", []):
+            if it.get("local_path"):
+                try:
+                    allowed.add(Path(it["local_path"]).resolve())
+                except OSError:
+                    pass
+            for lk in it.get("links", []) or []:
+                if isinstance(lk, dict) and lk.get("path"):
+                    try:
+                        allowed.add(Path(lk["path"]).resolve())
+                    except OSError:
+                        pass
+    for t in state.get("tasks", []):
+        if t.get("local_path"):
+            try:
+                allowed.add(Path(t["local_path"]).resolve())
+            except OSError:
+                pass
+    for s in state.get("subjects", []):
+        if s.get("local_path"):
+            try:
+                allowed.add(Path(s["local_path"]).resolve())
+            except OSError:
+                pass
+    if req in allowed and req.exists():
+        return req
+    return None
+
+
+def open_in_file_manager(target: Path) -> None:
+    if sys.platform.startswith("win"):
+        os.startfile(str(target))  # type: ignore[attr-defined]
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(target)])
+    else:
+        subprocess.Popen(["xdg-open", str(target)])
 
 
 def resolve_session_asset(lecture_id: str, idx: int, rel_path: str) -> Path | None:
@@ -242,6 +293,22 @@ class CuratorHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
+
+        if parsed.path == "/api/open-local":
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                self.send_json({"ok": False, "error": "localhost only"}, status=403)
+                return
+            target = resolve_allowlisted_local_path(str(body.get("path") or ""))
+            if not target:
+                self.send_json({"ok": False, "error": "path not allowlisted or missing"}, status=404)
+                return
+            try:
+                open_in_file_manager(target)
+            except OSError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=500)
+                return
+            self.send_json({"ok": True, "opened": str(target)})
+            return
 
         with STATE_LOCK:
             state = load_state()
