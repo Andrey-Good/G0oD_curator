@@ -26,8 +26,8 @@
 Нужен только Python 3.10+ (никаких тяжёлых фреймворков для дашборда):
 
 ```bash
-git clone https://github.com/Andrey-Good/GoodCurator.git
-cd GoodCurator
+git clone https://github.com/Andrey-Good/G0oD_curator.git
+cd G0oD_curator
 python scripts/server.py --demo
 ```
 
@@ -37,7 +37,7 @@ python scripts/server.py --demo
 
 ## Подключение и компаньоны
 
-1. Откройте папку `GoodCurator` как workspace в Antigravity (или скопируйте в `~/.gemini/config/plugins/good-curator/`).
+1. Откройте папку `G0oD_curator` как workspace в Antigravity (или скопируйте в `~/.gemini/config/plugins/good-curator/`).
 2. Напишите агенту **«Привет, давай настроим GoodCurator»**: на первом запуске он сам расскажет о возможностях, соберёт список ваших источников (работа, учёба, личные треки) и ритм дня, подскажет нужные плагины и создаст приватный слой в `memory/`.
 3. **Компаньон-плагины и интеграции:**
    - **Telegram:** [**`tg-agent-cli`**](https://github.com/Andrey-Good/tg-agent-cli) — отдельный кросс-агентный плагин (**Antigravity, Claude Code, OpenAI Codex**) для read-only чтения папок и чатов без автозагрузки медиа и безопасной отправки через черновики.
@@ -55,14 +55,14 @@ python scripts/server.py --demo
 python scripts/upgrade.py
 ```
 
-Скрипт автоматически делает резервную копию `memory/` в `memory/_backups/`, проверяет чистоту отслеживаемых файлов, выполняет `git pull --ff-only`, мягко мигрирует схему `memory/state.json` (не удаляя ни одного поля или галочки), прогоняет `validate_state.py --strict` и пересобирает дашборд. Для приватного экземпляра в отдельной папке поддерживается `python scripts/upgrade.py --from-upstream <путь_к_GoodCurator>`.
+Скрипт автоматически делает резервную копию `memory/` в `memory/_backups/`, проверяет чистоту отслеживаемых файлов, выполняет `git pull --ff-only`, мягко мигрирует схему `memory/state.json` (не удаляя ни одного поля или галочки), прогоняет `validate_state.py --strict` и пересобирает дашборд. Для приватного экземпляра в отдельной папке поддерживается `python scripts/upgrade.py --from-upstream <путь_к_G0oD_curator>`.
 
 ---
 
 ## Структура репозитория
 
 ```text
-GoodCurator/
+G0oD_curator/
 ├── plugin.json                     # Манифест плагина Antigravity
 ├── AGENTS.md                       # Публичный устав (0% личных данных)
 ├── skills/good-curator/
