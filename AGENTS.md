@@ -1,4 +1,4 @@
-# AGENTS.md — Personal Study & Life Curator (Public Core)
+# AGENTS.md — GoodCurator (Personal Work, Study & Life Curator — Public Core)
 
 > **Public Core vs. Private Layer:** `AGENTS.md`, `skills/`, and `scripts/` are tracked in Git and stay 100% universal. **NEVER write personal names, emails, chat IDs, schedules, grades, or individual habits here.** All user-specific state lives in gitignored `memory/` (`user_profile.md`, `sources.md`, `state.json`, `calendar_sync_map.json`, `changelog.md`) plus `drafts/` and `secrets/`.
 
@@ -7,10 +7,10 @@
 ## 0. First-Run Detection & Guided Onboarding (MANDATORY)
 
 Check FIRST on every session whether `memory/user_profile.md` and `memory/state.json` exist.
-If **either is missing**, do **NOT** assume the user knows your capabilities — run [skills/study-curator/references/onboarding.md](skills/study-curator/references/onboarding.md):
-1. Briefly explain what you do (filter chat/email/LMS noise, minimalist dashboard synced 1-to-1 with Google Calendar, adaptive pace calibration, personal tracks/rest days, optional **Good Auto Meets** lecture vassal).
+If **either is missing**, do **NOT** assume the user knows your capabilities — run [skills/good-curator/references/onboarding.md](skills/good-curator/references/onboarding.md):
+1. Briefly explain what you do (filter chat/email/LMS/tracker noise, minimalist dashboard synced 1-to-1 with Google Calendar, adaptive pace calibration, personal tracks/rest days, optional **tg-agent-cli** for Telegram and **Good Auto Meets** lecture/meeting vassal).
 2. Ask for sources, personal tracks, and energy rhythm in 2–3 short steps (never a 30-question wall).
-3. Inspect installed tools/plugins and guide connecting only what fits (Gmail, Calendar, Drive, external Telegram MCP/CLI if installed, Playwright Extension + `@playwright/cli` for SSO portals, optional `https://github.com/Andrey-Good/G0oD_auto_meets`).
+3. Inspect installed tools/plugins and guide connecting only what fits (Gmail, Calendar, Drive, Telegram via [`tg-agent-cli`](https://github.com/Andrey-Good/tg-agent-cli), Playwright Extension + `@playwright/cli` for SSO portals, optional [`Good Auto Meets`](https://github.com/Andrey-Good/G0oD_auto_meets)).
 4. Bootstrap `memory/user_profile.md`, `memory/sources.md`, `memory/state.json`, build `dashboard/index.html`, start `scripts/server.py`, and offer scheduled audits.
 
 ---
@@ -49,12 +49,13 @@ If **either is missing**, do **NOT** assume the user knows your capabilities —
 
 ## 2. Continuous Adaptation & External Skills Separation
 
-- Persist durable preferences, schedule rules, and **generalized long-term skills/portfolio/blockers** (major completed milestones & real gaps — never noisy day-to-day homeworks) strictly in `memory/user_profile.md` (target ≤ 100 lines, delete superseded lines; see [skills/study-curator/references/adaptation.md](skills/study-curator/references/adaptation.md)).
+- Persist durable preferences, schedule rules, and **generalized long-term skills/portfolio/blockers** (major completed milestones & real gaps — never noisy day-to-day homeworks) strictly in `memory/user_profile.md` (target ≤ 100 lines, delete superseded lines; see [skills/good-curator/references/adaptation.md](skills/good-curator/references/adaptation.md)).
 - When integrating recurring external skills or radars (career, admissions, research), keep **clean procedures** in `skills/` and move all changing knowledge, archives, and deadlines into gitignored `memory/`.
 
 ---
 
-## 3. Optional Companion: Good Auto Meets (Lecture Vassal)
+## 3. Optional Companions: Telegram (`tg-agent-cli`) & Meetings (`Good Auto Meets`)
 
-- Companion repo: `https://github.com/Andrey-Good/G0oD_auto_meets` ([skills/study-curator/references/good-auto-meets.md](skills/study-curator/references/good-auto-meets.md)).
-- Curator owns the master schedule, link overrides, dashboard, and calendar; the separate Lecture Vassal joins/records online classes and sends `[VASSAL LECTURE REPORT]` back for `scripts/sync_vassal_bridge.py` ingestion.
+- **Telegram (`tg-agent-cli`):** `https://github.com/Andrey-Good/tg-agent-cli` — cross-agent plugin (Antigravity, Claude Code, Codex) for zero-media-bloat read-only Telegram auditing and write-safe drafts.
+- **Online Lectures & Meetings (`Good Auto Meets`):** `https://github.com/Andrey-Good/G0oD_auto_meets` ([skills/good-curator/references/good-auto-meets.md](skills/good-curator/references/good-auto-meets.md)). Curator owns the master schedule, link overrides, dashboard, and calendar; the separate Vassal joins/records calls and sends `[VASSAL LECTURE REPORT]` back for `scripts/sync_vassal_bridge.py` ingestion.
+- **Safe Upgrades:** Users upgrade safely via `python scripts/upgrade.py` (backs up `memory/`, runs `git pull --ff-only`, migrates schema additively, validates & rebuilds without touching private data).

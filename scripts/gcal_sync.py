@@ -68,6 +68,7 @@ def parse_create_output(stdout: str) -> tuple[str, str]:
 
 
 def build_desired_events(state: dict) -> list[dict]:
+    cal_tag = str((state.get("meta") or {}).get("calendar_tag") or "GoodCurator")
     items: list[dict] = []
     for ev in state.get("schedule") or []:
         if ev.get("sync_to_gcal") is False:
@@ -89,7 +90,7 @@ def build_desired_events(state: dict) -> list[dict]:
             desc_parts.append(ev["notes"])
         if ev.get("location") and ev["location"].startswith("http"):
             desc_parts.append(f"Ссылка: {ev['location']}")
-        desc_parts.append(f"[Study Curator sync_key={ev['sync_key']}]")
+        desc_parts.append(f"[{cal_tag} sync_key={ev['sync_key']}]")
         items.append(
             {
                 "sync_key": ev["sync_key"],
@@ -105,7 +106,7 @@ def build_desired_events(state: dict) -> list[dict]:
 
     for dl in state.get("calendar_deadlines") or []:
         desc = dl.get("description", "")
-        desc = (desc + f" | [Study Curator sync_key={dl['sync_key']}]").strip(" |")
+        desc = (desc + f" | [{cal_tag} sync_key={dl['sync_key']}]").strip(" |")
         items.append(
             {
                 "sync_key": dl["sync_key"],
@@ -148,7 +149,7 @@ def build_desired_events(state: dict) -> list[dict]:
                 desc_parts.append(it["notes"])
             if it.get("url"):
                 desc_parts.append(f"Ссылка: {it['url']}")
-            desc_parts.append(f"[Study Curator sync_key={sk}]")
+            desc_parts.append(f"[{cal_tag} sync_key={sk}]")
             items.append(
                 {
                     "sync_key": sk,

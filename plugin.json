@@ -1,17 +1,17 @@
 {
-  "name": "good-study-curator",
-  "displayName": "Good Study Curator",
-  "version": "1.0.0",
-  "description": "Personal AI study & life curator: filters chat/email/LMS noise, maintains a calm minimalist local HTML dashboard synced 1-to-1 with Google Calendar, adapts to each user's private profile, and optionally coordinates a Good Auto Meets lecture-recording vassal.",
+  "name": "good-curator",
+  "displayName": "GoodCurator",
+  "version": "1.1.0",
+  "description": "Personal AI curator for work, study, and life: filters chat/email/LMS noise, maintains a calm minimalist local HTML dashboard synced 1-to-1 with Google Calendar, adapts to a private user profile, and integrates with tg-agent-cli and Good Auto Meets.",
   "author": {
     "name": "Andrey-Good",
     "url": "https://github.com/Andrey-Good"
   },
-  "homepage": "https://github.com/Andrey-Good/G0oD_study_curator",
-  "repository": "https://github.com/Andrey-Good/G0oD_study_curator",
+  "homepage": "https://github.com/Andrey-Good/GoodCurator",
+  "repository": "https://github.com/Andrey-Good/GoodCurator",
   "suggestedPrompts": [
-    "Привет! Помоги с нуля настроить личного куратора учёбы под мои источники и ритм",
+    "Привет! Помоги с нуля настроить GoodCurator под мои рабочие/учебные источники и ритм",
     "Проведи аудит моих чатов, почты и расписания — обнови дашборд и Google Календарь",
-    "Подключи автоматическую запись и разбор онлайн-лекций через Good Auto Meets"
+    "Подключи чтение Telegram через tg-agent-cli или автозапись созвонов/лекций через Good Auto Meets"
   ]
 }

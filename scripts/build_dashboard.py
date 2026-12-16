@@ -1585,9 +1585,10 @@ dialog#searchDialog::backdrop { background: var(--color-backdrop); }
 <script>
 const EMBEDDED_STATE = __EMBEDDED_STATE_JSON__;
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
-const LS_LOCAL = 'curator_local_overrides_v1';
-const LS_QUEUE = 'curator_pending_ops_v1';
-const LS_READ_TODAY = 'curator_read_today_v1';
+const LS_PFX = (EMBEDDED_STATE && EMBEDDED_STATE.meta && EMBEDDED_STATE.meta.storage_prefix) || 'curator';
+const LS_LOCAL = `${LS_PFX}_local_overrides_v1`;
+const LS_QUEUE = `${LS_PFX}_pending_ops_v1`;
+const LS_READ_TODAY = `${LS_PFX}_read_today_v1`;
 
 let STATE = normalizeState(JSON.parse(JSON.stringify(EMBEDDED_STATE)));
 let currentView = 'today';
@@ -1728,8 +1729,14 @@ function shortHostLabel(url, fallbackLabel) {
   if (!url) return fallbackLabel || 'Открыть ↗';
   try {
     const h = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+    const customHosts = (STATE && STATE.meta && STATE.meta.host_labels) || {};
+    for (const [needle, lbl] of Object.entries(customHosts)) {
+      if (needle && h.includes(String(needle).toLowerCase())) return String(lbl);
+    }
     if (h.includes('meet.jit.si')) return 'Jitsi ↗';
+    if (h.includes('meet.google')) return 'Meet ↗';
     if (h.includes('zoom.us')) return 'Zoom ↗';
+    if (h.includes('salutejazz')) return 'SaluteJazz ↗';
     if (h.includes('vk.ru') || h.includes('vk.com')) return 'Чат VK ↗';
     if (h.includes('t.me')) return 'Telegram ↗';
     if (h.includes('forms.gle')) return 'Форма ↗';
@@ -1741,6 +1748,8 @@ function shortHostLabel(url, fallbackLabel) {
     if (h.includes('colab.research')) return 'Colab ↗';
     if (h.includes('mail.google')) return 'Gmail ↗';
     if (h.includes('notion.so') || h.includes('notion.site')) return 'Notion ↗';
+    if (h.includes('linear.app')) return 'Linear ↗';
+    if (h.includes('atlassian.net')) return 'Jira ↗';
     const base = h.split('.')[0];
     return (base.charAt(0).toUpperCase() + base.slice(1)).slice(0, 10) + ' ↗';
   } catch {
@@ -2053,7 +2062,7 @@ function buildDayTimeline(day, sm) {
 
   (day.items || []).forEach(it => {
     const isPers = isPersonalTrack(it.track);
-    if (!day.rest_day && trackFilter === 'study' && isPers) return;
+    if (!day.rest_day && trackFilter === 'primary' && isPers) return;
     if (!day.rest_day && trackFilter === 'personal' && !isPers) return;
     const tzOff = stateTzOffset();
     entries.push({
@@ -2069,7 +2078,7 @@ function buildDayTimeline(day, sm) {
   if (!day.rest_day) {
     (STATE.schedule || []).filter(ev => ev.date === day.date).forEach(ev => {
       const isPers = ev.kind === 'personal';
-      if (trackFilter === 'study' && isPers) return;
+      if (trackFilter === 'primary' && isPers) return;
       if (trackFilter === 'personal' && !isPers) return;
       entries.push({
         kind: 'schedule',
@@ -2390,7 +2399,7 @@ function renderToday(autoScrollStrip = false) {
         ${!day.rest_day ? `
           <div class="segmented" role="group" aria-label="Фильтр трека">
             <button type="button" class="seg-btn" aria-pressed="${trackFilter === 'all' ? 'true' : 'false'}" onclick="setTrackFilter('all')">Все</button>
-            <button type="button" class="seg-btn" aria-pressed="${trackFilter === 'study' ? 'true' : 'false'}" onclick="setTrackFilter('study')">Учёба</button>
+            <button type="button" class="seg-btn" aria-pressed="${trackFilter === 'primary' ? 'true' : 'false'}" onclick="setTrackFilter('primary')">${esc(STATE.meta?.primary_track_label || 'Дела')}</button>
             <button type="button" class="seg-btn" aria-pressed="${trackFilter === 'personal' ? 'true' : 'false'}" onclick="setTrackFilter('personal')">Личное</button>
           </div>` : ''}
       </div>

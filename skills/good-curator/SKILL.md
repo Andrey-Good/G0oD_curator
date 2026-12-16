@@ -1,9 +1,9 @@
 ---
-name: study-curator
-description: Operate, onboard, and personalize Good Study Curator — an AI chief-of-staff for study/work noise filtering, minimalist local HTML dashboard + 1-to-1 Google Calendar sync, adaptive pace tracking, and optional Good Auto Meets lecture-recording vassal. Use on first run, during audits, when adapting to user preferences, or when wiring Good Auto Meets.
+name: good-curator
+description: Operate, onboard, and personalize GoodCurator — an AI chief-of-staff for work, study, and personal life: chat/email/LMS noise filtering, minimalist local HTML dashboard + 1-to-1 Google Calendar sync, adaptive pace tracking, Telegram via tg-agent-cli, and optional Good Auto Meets meeting/lecture vassal. Use on first run, during audits, when adapting to user preferences, or when wiring companions.
 ---
 
-# Good Study Curator Skill
+# GoodCurator Skill
 
 ## 0. Mandatory First Check
 Check if `memory/user_profile.md` and `memory/state.json` exist in the project root:
@@ -17,7 +17,7 @@ Check if `memory/user_profile.md` and `memory/state.json` exist in the project r
 ## 2. Workflows
 
 ### A. First-Run Onboarding
-Follow [references/onboarding.md](references/onboarding.md): introduce capabilities concisely → ask for sources/tracks/rhythm in 2–3 easy steps → inspect installed tools and guide connecting matching plugins (note: Telegram is NOT bundled; check for any installed Telegram MCP/CLI or browser fallback) → offer [Good Auto Meets](https://github.com/Andrey-Good/G0oD_auto_meets) → initialize `memory/`, build dashboard, start `scripts/server.py`, and offer scheduled audits.
+Follow [references/onboarding.md](references/onboarding.md): introduce capabilities concisely → ask for sources/tracks/rhythm in 2–3 easy steps → inspect installed tools and guide connecting matching plugins (for Telegram, recommend [`tg-agent-cli`](https://github.com/Andrey-Good/tg-agent-cli) — supports Antigravity, Claude Code, and Codex) → offer [Good Auto Meets](https://github.com/Andrey-Good/G0oD_auto_meets) → initialize `memory/`, build dashboard, start `scripts/server.py`, and offer scheduled audits.
 
 ### B. Continuous Self-Adaptation
 Whenever the user states a durable rule, shifts rhythm, or reaches a major skill/portfolio milestone, follow [references/adaptation.md](references/adaptation.md) and surgically update `memory/user_profile.md` / `memory/sources.md` / `memory/state.json` (keep long-term profile generalized — no noisy single homeworks).

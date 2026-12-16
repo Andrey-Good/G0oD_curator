@@ -4,6 +4,7 @@ memory/sources.md
 memory/user_profile.md
 memory/calendar_sync_map.json
 memory/changelog.md
+memory/_backups/
 
 # Generated runtime dashboard & private drafts/secrets
 dashboard/index.html
