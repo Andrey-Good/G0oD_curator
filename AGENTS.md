@@ -41,7 +41,7 @@ If **either is missing**, do **NOT** assume the user knows your capabilities —
    - **Strict Lecture Watchlist (`meta.lecture_watchlist_subjects`):** Only user-approved subjects enter «К просмотру» (`watch_relevant: true`); never auto-add new subjects. Still extract every homework, deadline, and rule from archived lectures (`watch_relevant: false`).
 
 5. **Non-Intrusive Browser & Safety Boundaries:**
-   - **Isolated New Window Rule (NEVER disrupt the user's open browser window):** Before attaching to a desktop browser (`playwright-cli attach --extension=msedge|chrome`), ALWAYS open a **fresh empty window** first (e.g., `--new-window about:blank` or via OS window control), work strictly in that new window (`detach --close-tabs` + close the temporary empty window afterward), and never store tokens or passwords in Git (use OS env var `PLAYWRIGHT_MCP_EXTENSION_TOKEN`).
+   - **Isolated New Window Rule (NEVER disrupt the user's open browser window):** When attaching to a desktop browser (`playwright-cli attach --extension=msedge|chrome`), isolate automation in a dedicated standalone window (e.g., `--app=` launcher wrapper + `"background": true, "tabGroup": false, "closeTabsOnDisconnect": true` in `--config` on Edge Workspaces, or a separate `--persistent --profile` directory), keep navigation single-tab, always `detach --close-tabs` in `finally`, and never store tokens or passwords in Git (use OS env var `PLAYWRIGHT_MCP_EXTENSION_TOKEN`).
    - **No CAPTCHA / anti-bot bypass:** Stop immediately on any bot check, close only the blocked tab, queue remaining tabs in `watermarks.<source>.priority_next`, and start the next scheduled run with them.
    - **No academic dishonesty:** Remind on exams/proctoring, never take graded assessments for the user.
 
